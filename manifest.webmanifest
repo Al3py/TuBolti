@@ -1,7 +1,7 @@
 {
-  "name": "Tu BolTi",
-  "short_name": "Tu Bolti",
-  "description": "Control personal de rentabilidad de viajes, combustible y fondos.",
+  "name": "TuBolTi 2.0",
+  "short_name": "TuBolTi",
+  "description": "Control personal de jornadas, viajes, combustible y rentabilidad como conductor.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

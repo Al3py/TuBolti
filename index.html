@@ -8,11 +8,11 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <title>Tu Bolti</title>
+  <title>TuBolTi 2.0</title>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><div class="brand-mark">B</div><div><strong>Tu Bolti</strong><small>Control de rentabilidad</small></div></div>
+    <div class="brand"><div class="brand-mark">B</div><div><strong>TuBolTi</strong><small>Control de rentabilidad</small></div></div>
     <button id="installBtn" class="icon-btn" hidden aria-label="Instalar aplicación">＋ Instalar</button>
   </header>
 
@@ -26,9 +26,11 @@
       </div>
       <div class="stats-grid">
         <article class="stat-card"><span>Facturación bruta</span><strong id="monthGross">G. 0</strong><small>Incluye todos los viajes</small></article>
-        <article class="stat-card"><span>Comisión estimada</span><strong id="monthCommission">G. 0</strong><small id="commissionRateLabel">24% configurable</small></article>
+        <article class="stat-card"><span>Comisión estimada</span><strong id="monthCommission">G. 0</strong><small id="commissionRateLabel">23% configurable</small></article>
         <article class="stat-card"><span>Combustible</span><strong id="monthFuel">G. 0</strong><small>Gastos registrados</small></article>
         <article class="stat-card"><span>Viajes</span><strong id="monthTrips">0</strong><small>Este mes</small></article>
+        <article class="stat-card"><span>Propinas</span><strong id="monthTips">G. 0</strong><small>Total del mes</small></article>
+        <article class="stat-card"><span>Propinas</span><strong id="monthTips">G. 0</strong><small>Total del mes</small></article>
       </div>
       <div class="section-title"><h2>Fondos disponibles</h2><button class="text-btn" data-go="funds">Administrar</button></div>
       <div id="fundCards" class="fund-grid"></div>
@@ -46,12 +48,14 @@
           <label>Hora de fin<input type="time" id="sEnd"></label>
           <label>Odómetro inicial (km)<input type="number" id="sOdoStart" min="0" step="0.1" placeholder="Ej. 34000"></label>
           <label>Odómetro final (km)<input type="number" id="sOdoEnd" min="0" step="0.1" placeholder="Se completa al terminar"></label>
+          <label>Km sin pasajeros / reposicionamiento<input type="number" id="sEmptyKm" min="0" step="0.1" value="0" placeholder="Ej. 12.5"></label>
+          <label>Efectivo inicial para vuelto (Gs.)<input type="number" id="sStartingCash" min="0" step="1" value="0" placeholder="Fondo de cambio al iniciar"></label>
           <label>Bonificaciones (Gs.)<input type="number" id="sBonus" min="0" step="1" value="0"></label>
-          <label>Propinas (Gs.)<input type="number" id="sTips" min="0" step="1" value="0"></label>
+          <label>Propinas manuales (Gs.)<input type="number" id="sTips" min="0" step="1" value="0"></label>
           <label>Combustible atribuible a esta jornada (Gs.)<input type="number" id="sFuelCost" min="0" step="1" value="0"></label>
           <label>Otros costos de la jornada (Gs.)<input type="number" id="sOther" min="0" step="1" value="0"></label>
         </div>
-        <div class="notice">Si cargás viajes individuales, la facturación y los métodos de pago se calculan desde esos viajes. Si no, podés ingresar los totales manualmente más abajo.</div>
+        <div class="notice">Los kilómetros sin pasajeros incluyen búsqueda y reposicionamiento. Los kilómetros con pasajero se registran en cada viaje. El efectivo inicial es solo fondo para dar vuelto y no se considera ingreso ni ganancia. Si cargás viajes individuales, las propinas se suman desde cada viaje; si no, usá las propinas manuales.</div>
         <div class="form-grid">
           <label>Facturación manual (Gs.)<input type="number" id="sGross" min="0" step="1" value="0"></label>
           <label>Viajes manuales<input type="number" id="sTripCount" min="0" step="1" value="0"></label>
@@ -76,6 +80,8 @@
           <label>Importe del viaje (Gs.)<input type="number" id="tripFare" min="0" step="1" required></label>
           <label>Método de pago<select id="tripPayment"><option value="cash">Efectivo</option><option value="card">Tarjeta / app</option></select></label>
           <label>Propina (Gs.)<input type="number" id="tripTip" min="0" step="1" value="0"></label>
+          <label>Km con pasajero<input type="number" id="tripKm" min="0" step="0.1" value="0" placeholder="Ej. 8.4"></label>
+          <label>Aire acondicionado<select id="tripAC"><option value="unknown">No registrado</option><option value="on">Encendido</option><option value="off">Apagado</option></select></label>
         </div>
         <label>Nota (opcional)<input id="tripNote" maxlength="120" placeholder="Ej. viaje al centro"></label>
         <button class="primary-btn" type="submit">Guardar viaje</button>
@@ -91,11 +97,13 @@
         <div class="form-grid">
           <label>Fecha<input type="date" id="fDate" required></label>
           <label>Odómetro (km)<input type="number" id="fOdo" min="0" step="0.1" required></label>
-          <label>Litros<input type="number" id="fLiters" min="0.01" step="0.01" required></label>
-          <label>Precio por litro (Gs.)<input type="number" id="fPrice" min="0" step="1" required></label>
+          <label>Litros cargados<input type="number" id="fLiters" min="0.01" step="0.01" placeholder="Ej. 25.4"></label>
+          <label>Precio por litro (Gs.)<input type="number" id="fPrice" min="1" step="1" required></label>
+          <label>Monto total pagado (Gs.)<input type="number" id="fAmount" min="1" step="1" placeholder="Ej. 150000"></label>
           <label>Tipo de combustible<input id="fType" value="Nafta" maxlength="40"></label>
           <label>Estación<input id="fStation" placeholder="Ej. Enex / Petropar"></label>
         </div>
+        <div class="notice">Ingresá litros + precio por litro para calcular el monto, o monto + precio por litro para calcular los litros. Si completás los tres valores, se toma el monto y los litros ingresados.</div>
         <label class="checkline"><input type="checkbox" id="fFull"> Carga con tanque lleno</label>
         <button class="primary-btn" type="submit">Guardar carga</button>
       </form>
@@ -111,12 +119,13 @@
     <section class="page" id="page-funds">
       <div class="page-heading"><div><p class="eyebrow">DINERO</p><h1>Fondos y distribución</h1><p class="muted">Asigná la ganancia a tus prioridades.</p></div></div>
       <div class="form-card">
-        <h2>Porcentajes de distribución</h2>
-        <p class="muted small">La suma debe ser exactamente 100%. Se aplica a la ganancia operativa positiva de cada jornada.</p>
-        <form id="allocationForm">
+        <h2>Presupuesto por categoría</h2>
+        <p class="muted small">Elegí topes objetivos por categoría. En modo topes, el excedente se destina automáticamente a ahorro. Los cambios reconstruyen las distribuciones automáticas, sin eliminar gastos registrados.</p>
+        <label class="checkline"><input type="checkbox" id="distributionEnabled" checked> Activar distribución automática de ganancias</label>
+        <label>Modo de distribución<select id="distributionMode"><option value="caps">Topes por categoría · excedente a ahorro</option><option value="percentages">Porcentajes tradicionales</option></select></label><form id="allocationForm">
           <div id="allocationInputs" class="allocation-inputs"></div>
-          <div class="allocation-total"><span>Total</span><strong id="allocationTotal">100%</strong></div>
-          <button class="primary-btn" type="submit">Guardar porcentajes</button>
+          <div class="allocation-total"><span>Total asignado</span><strong id="allocationTotal">100%</strong></div>
+          <button class="primary-btn" type="submit">Guardar presupuesto</button>
         </form>
       </div>
       <div class="section-title"><h2>Saldos por fondo</h2></div>
@@ -128,7 +137,7 @@
           <label>Fecha<input type="date" id="eDate" required></label>
           <label>Importe (Gs.)<input type="number" id="eAmount" min="1" step="1" required></label>
         </div>
-        <label>Categoría<select id="eCategory"><option>Hogar</option><option>Vehículo</option><option>Personal</option><option>Otro</option></select></label>
+        <label>Categoría<select id="eCategory"><option>Purina / mascotas</option><option>Farmacia</option><option>Hogar</option><option>Vehículo</option><option>Personal</option><option>Otro</option></select></label>
         <label>Descripción<input id="eDescription" maxlength="120" placeholder="Detalle del gasto"></label>
         <button class="primary-btn" type="submit">Registrar gasto</button>
       </form>
@@ -151,7 +160,7 @@
         <div class="button-row"><button id="exportJson" class="secondary-btn">Exportar respaldo JSON</button><button id="exportCsv" class="secondary-btn">Exportar jornadas CSV</button></div>
         <label class="file-label">Restaurar respaldo JSON<input type="file" id="importJson" accept="application/json"></label>
         <button id="clearData" class="danger-btn">Borrar todos los datos</button>
-        <p class="tiny muted">Versión MVP 0.1 · Almacenamiento local · No afiliado a Bolt</p>
+        <p class="tiny muted">TuBolTi 2.0 · Almacenamiento local · No afiliado a Bolt</p>
       </div>
     </section>
   </main>
